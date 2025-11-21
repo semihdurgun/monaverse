@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Monaverse</title>
+    <link rel="icon" type="image/x-icon" href="../static/assets/icons/mon_gallery.ico" />
+
+    <canvas id="drawing-canvas" width="2048" height="1024"></canvas>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="experience" id="container"></div>
+    <div class="dot"></div>
+    <div class="pause-menu">
+        <p>PAUSE</p>
+        <p class="instructions" id="instructions-text">Use WASD to move and mouse to interact</p>
+    </div>
+    <div id="trophy">
+        <img id="trophy_logo" alt="Imagen del trophy">
+        <div id="textos">
+            <div id="containerFirstLine">
+                <img class="icono" alt="Icono">
+                <span id="trophyText">Nombre del trophy</span>
+            </div>
+            <span id="subtrophyText">Trophy earned!</span>
+        </div>
+    </div>
+    <div id="trophy-collection">
+        <div class="trophy-collection-header">
+            <h2>Trophy Collection</h2>
+            <button id="close-trophy-collection" class="close-button">✕</button>
+        </div>
+        <div class="trophy-stats">
+            <span id="trophy-count">0 / 6</span>
+            <span class="trophy-subtitle">Trophies Earned</span>
+        </div>
+        <div id="trophy-grid" class="trophy-grid">
+            <!-- Trophies will be populated here -->
+        </div>
+    </div>
+    
+    <!-- Mobil kontroller -->
+    <div id="mobile-controls" class="mobile-controls">
+        <!-- Sol joystick (hareket) -->
+        <div id="joystick-container" class="joystick-container">
+            <div id="joystick-base" class="joystick-base"></div>
+            <div id="joystick-stick" class="joystick-stick"></div>
+        </div>
+        
+        <!-- Sağ touch area (kamera) -->
+        <div id="camera-touch-area" class="camera-touch-area"></div>
+        
+        <!-- Jump butonu -->
+        <button id="jump-button" class="jump-button">JUMP</button>
+    </div>
+</body>
+
+</html>

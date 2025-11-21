@@ -1,0 +1,567 @@
+@font-face {
+  font-family: "SSTLight";
+  src: url("../static/fonts/SSTLight.TTF") format("truetype");
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+html,
+body {
+  overflow: hidden;
+  touch-action: none; /* Mobilde scroll'u engelle */
+  -webkit-touch-callout: none; /* iOS'ta long press menüsünü engelle */
+  -webkit-user-select: none; /* Text seçimini engelle */
+  user-select: none;
+}
+
+.experience {
+  position: fixed;
+  width: 100vw;
+  height: 100vh;
+}
+
+.credits {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  color: #ffffff;
+  text-align: right;
+  font-family: "Roboto", sans-serif;
+}
+#css {
+  cursor: pointer;
+}
+.credits a {
+  color: inherit;
+}
+
+#drawing-canvas {
+  background-color: #ffffff;
+  display: none;
+}
+
+iframe {
+  overflow: auto;
+}
+
+.css3d {
+  -webkit-perspective: 1000px;
+  perspective: 1000px;
+  opacity: 0;
+}
+.iframe-wrapper {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dot {
+  display: none;
+  z-index: 10;
+  width: 10px;
+  height: 10px;
+  background-color: white;
+  border: 2px solid black;
+  border-radius: 50%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.1s, height 0.1s;
+}
+
+.increase-dot {
+  width: 15px !important;
+  height: 15px !important;
+}
+
+/* Mobilde dot'u göster */
+@media (max-width: 768px) {
+  .dot {
+    display: block !important;
+  }
+}
+.pause-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  font-family: "SSTLight", sans-serif;
+  font-size: 1.1em;
+  font-weight: 300;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.8);
+  background-color: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(10px);
+  padding: 16px 24px;
+  border-radius: 20px;
+  position: fixed;
+  top: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  transition: all 0.3s ease;
+  pointer-events: none;
+  opacity: 0;
+  gap: 8px;
+}
+
+.pause-menu.visible {
+  opacity: 1;
+}
+
+.pause-menu p {
+  margin: 0;
+  padding: 0;
+}
+
+.pause-menu p:first-child {
+  font-size: 1.2em;
+  font-weight: 400;
+  letter-spacing: 3px;
+}
+
+.pause-menu .instructions {
+  font-size: 0.85em;
+  color: rgba(255, 255, 255, 0.6);
+  letter-spacing: 1px;
+  font-weight: 300;
+}
+
+/* Mobil için responsive tasarım */
+@media (max-width: 768px) {
+  .pause-menu {
+    font-size: 0.9em;
+    padding: 12px 20px;
+    top: 20px;
+  }
+
+  .pause-menu p:first-child {
+    font-size: 1em;
+  }
+
+  .pause-menu .instructions {
+    font-size: 0.75em;
+  }
+
+  #trophy {
+    width: 90%;
+    max-width: 400px;
+    height: auto;
+    min-height: 100px;
+    padding: 8px;
+    right: 5px;
+    top: 5px;
+  }
+
+  #trophy_logo {
+    width: 60px;
+    margin-left: 10px;
+  }
+
+  #trophyText {
+    font-size: 1.2rem;
+  }
+
+  #subtrophyText {
+    font-size: 1rem;
+  }
+
+  .trophy-collection-header h2 {
+    font-size: 1.8rem;
+  }
+
+  #trophy-count {
+    font-size: 2rem;
+  }
+
+  .trophy-grid {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    padding: 10px;
+  }
+
+  .trophy-item {
+    min-height: 220px;
+    padding: 14px;
+  }
+
+  .trophy-item-name {
+    font-size: 1.1rem;
+  }
+}
+#trophy {
+  position: fixed;
+  top: 10px;
+  right: -600px;
+  width: 550px;
+  height: 120px;
+  display: none;
+  background: linear-gradient(to right, #505050 0%, #333333 30%, #1e1e1e 100%);
+  color: white;
+  padding: 10px;
+  border-radius: 20px;
+  text-align: center;
+  overflow: hidden;
+  display: none;
+  opacity: 0;
+  z-index: 999;
+  align-items: center;
+  animation: slideIn 0.5s forwards;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    right: -600px;
+  }
+
+  to {
+    opacity: 1;
+    right: 10px;
+  }
+}
+
+@keyframes slideOut {
+  from {
+    opacity: 1;
+    right: 10px;
+  }
+
+  to {
+    opacity: 0;
+    right: -600px;
+  }
+}
+
+#textos {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding-left: 20px;
+}
+
+#trophy_logo {
+  position: relative;
+  top: 10%;
+  float: left;
+  margin-left: 20px;
+  width: 80px;
+  height: auto;
+}
+
+#trophy div {
+  text-align: left;
+}
+
+#trophy p {
+  font-family: "SSTLight", sans-serif;
+  margin-bottom: 5px;
+  color: #f0f0f0;
+  float: bottom;
+}
+
+#textos .icono {
+  width: 20px;
+  height: auto;
+  margin-right: 5px;
+}
+
+#trophyText {
+  font-family: "SSTLight", sans-serif;
+
+  font-size: 1.7rem;
+  font-weight: 10px;
+}
+
+#subtrophyText {
+  font-family: "SSTLight", sans-serif;
+
+  font-size: 1.5rem;
+  font-weight: 10px;
+  color: #8d8d8d;
+}
+
+#containerFirstLine {
+  margin-top: 10px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+}
+
+/* Trophy Collection Panel */
+#trophy-collection {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(10px);
+  z-index: 2000;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: "SSTLight", sans-serif;
+  color: white;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+#trophy-collection.visible {
+  display: flex;
+  opacity: 1;
+}
+
+.trophy-collection-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 90%;
+  max-width: 1200px;
+  margin-bottom: 30px;
+}
+
+.trophy-collection-header h2 {
+  font-family: "SSTLight", sans-serif;
+  font-size: 2.5rem;
+  font-weight: 300;
+  letter-spacing: 2px;
+  margin: 0;
+}
+
+.close-button {
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  color: white;
+  font-size: 1.5rem;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  font-family: "SSTLight", sans-serif;
+  pointer-events: auto;
+  z-index: 2001;
+  position: relative;
+}
+
+.close-button:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.5);
+  transform: scale(1.1);
+}
+
+.trophy-stats {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 40px;
+}
+
+#trophy-count {
+  font-size: 3rem;
+  font-weight: 300;
+  margin-bottom: 10px;
+  font-family: "SSTLight", sans-serif;
+}
+
+.trophy-subtitle {
+  font-size: 1.2rem;
+  color: rgba(255, 255, 255, 0.7);
+  font-family: "SSTLight", sans-serif;
+}
+
+.trophy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+  width: 90%;
+  max-width: 1200px;
+  padding: 20px;
+  max-height: 70vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+}
+
+.trophy-grid::-webkit-scrollbar {
+  width: 8px;
+}
+
+.trophy-grid::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.trophy-grid::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+}
+
+.trophy-grid::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.trophy-item {
+  background: linear-gradient(135deg, rgba(80, 80, 80, 0.6) 0%, rgba(30, 30, 30, 0.8) 100%);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: all 0.3s ease;
+  min-height: 260px;
+}
+
+.trophy-item.earned {
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 4px 20px rgba(255, 255, 255, 0.1);
+}
+
+.trophy-item.locked {
+  opacity: 0.4;
+  filter: grayscale(100%);
+}
+
+.trophy-item:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 30px rgba(255, 255, 255, 0.15);
+}
+
+.trophy-item-icon {
+  width: 65px;
+  height: 65px;
+  margin-bottom: 12px;
+  object-fit: contain;
+}
+
+.trophy-item-type {
+  width: 24px;
+  height: 24px;
+  margin-bottom: 8px;
+  object-fit: contain;
+}
+
+.trophy-item-name {
+  font-size: 1.4rem;
+  font-weight: 300;
+  margin-bottom: 10px;
+  text-align: center;
+  font-family: "SSTLight", sans-serif;
+}
+
+.trophy-item-status {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.6);
+  font-family: "SSTLight", sans-serif;
+}
+
+.trophy-item.locked .trophy-item-name {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* Mobil kontroller */
+.mobile-controls {
+  display: none;
+  position: fixed;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 100;
+  touch-action: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-controls {
+    display: block;
+  }
+}
+
+/* Joystick (sol alt) */
+.joystick-container {
+  position: absolute;
+  bottom: 30px;
+  left: 30px;
+  width: 120px;
+  height: 120px;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.joystick-base {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  border: 3px solid rgba(255, 255, 255, 0.4);
+  position: relative;
+  backdrop-filter: blur(10px);
+}
+
+.joystick-stick {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 50px;
+  height: 50px;
+  margin: -25px 0 0 -25px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.6);
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  transition: transform 0.1s ease-out;
+  pointer-events: none;
+}
+
+/* Camera touch area (sağ taraf) */
+.camera-touch-area {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 50%;
+  height: 100%;
+  pointer-events: auto;
+  touch-action: none;
+  /* Görsel feedback için hafif arka plan (opsiyonel) */
+  /* background: rgba(255, 0, 0, 0.1); */
+}
+
+/* Jump butonu (sağ alt) */
+.jump-button {
+  position: absolute;
+  bottom: 30px;
+  right: 30px;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  border: 3px solid rgba(255, 255, 255, 0.4);
+  color: white;
+  font-family: "SSTLight", sans-serif;
+  font-size: 14px;
+  font-weight: 300;
+  letter-spacing: 1px;
+  pointer-events: auto;
+  touch-action: none;
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.jump-button:active {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(0.95);
+}
