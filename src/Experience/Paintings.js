@@ -98,26 +98,57 @@ export default class Paintings {
    * URL'den texture yükler (cache ile)
    */
   loadTextureFromURL(url, callback) {
-    if (this.loadedTextures[url]) {
-      callback(this.loadedTextures[url]);
-      return;
-    }
-
-    this.textureLoader.load(
-      url,
-      (texture) => {
-        texture.colorSpace = SRGBColorSpace;
-        texture.anisotropy = this.maxAnisotropy;
-        texture.needsUpdate = true;
-        this.loadedTextures[url] = texture;
-        callback(texture);
-      },
-      undefined,
-      (error) => {
-        console.error("Texture yüklenemedi:", url, error);
-        callback(null);
+    try {
+      // URL kontrolü
+      if (!url || typeof url !== 'string') {
+        console.warn("Geçersiz texture URL:", url);
+        if (callback) callback(null);
+        return;
       }
-    );
+
+      // Cache kontrolü
+      if (this.loadedTextures[url]) {
+        if (callback) callback(this.loadedTextures[url]);
+        return;
+      }
+
+      // Texture loader'ı try-catch ile sarmala
+      try {
+        this.textureLoader.load(
+          url,
+          (texture) => {
+            try {
+              if (texture) {
+                texture.colorSpace = SRGBColorSpace;
+                texture.anisotropy = this.maxAnisotropy;
+                texture.needsUpdate = true;
+                this.loadedTextures[url] = texture;
+                if (callback) callback(texture);
+              } else {
+                console.warn("Texture yüklendi ama null:", url);
+                if (callback) callback(null);
+              }
+            } catch (err) {
+              console.error("Texture işleme hatası:", url, err);
+              if (callback) callback(null);
+            }
+          },
+          undefined,
+          (error) => {
+            // Hata durumunda sessizce devam et (403, 404, CORS vb.)
+            console.warn("Texture yüklenemedi (devam ediliyor):", url, error?.message || error);
+            if (callback) callback(null);
+          }
+        );
+      } catch (loaderError) {
+        console.error("Texture loader hatası:", url, loaderError);
+        if (callback) callback(null);
+      }
+    } catch (error) {
+      // Genel hata yakalama
+      console.error("loadTextureFromURL genel hatası:", url, error);
+      if (callback) callback(null);
+    }
   }
 
   initTextureNote(textureNote) {
@@ -589,33 +620,41 @@ export default class Paintings {
           if (!dapp || !dapp.logo) return;
 
           // Logo texture'ını yükle
-          this.loadTextureFromURL(dapp.logo, (logoTexture) => {
-            if (!logoTexture) return;
+          try {
+            this.loadTextureFromURL(dapp.logo, (logoTexture) => {
+              try {
+                if (!logoTexture) return;
 
-            const imageGeometry = new PlaneGeometry(imageWidth, imageHeight);
-            const imageMaterial = new MeshBasicMaterial({
-                map: logoTexture,
-                side: DoubleSide,
-                transparent: true,
+                const imageGeometry = new PlaneGeometry(imageWidth, imageHeight);
+                const imageMaterial = new MeshBasicMaterial({
+                    map: logoTexture,
+                    side: DoubleSide,
+                    transparent: true,
+                });
+
+                const imagePlane = new Mesh(imageGeometry, imageMaterial);
+
+                // Tıklanabilirlik için name ve userData ekle
+                imagePlane.name = "gridPainting";
+                imagePlane.userData = {
+                    paintingIndex: paintingIndex,
+                    paintingId: dapp.id,
+                    dappData: dapp
+                };
+
+                const x = -boardWidth / 2 + padding + imageWidth / 2 + col * (imageWidth + padding);
+                const y = boardHeight / 2 - padding - imageHeight / 2 - row * (imageHeight + padding);
+
+                imagePlane.position.set(x, y, 0.01);
+
+                board.add(imagePlane);
+              } catch (err) {
+                console.error("Grid painting oluşturma hatası:", dapp.logo, err);
+              }
             });
-
-            const imagePlane = new Mesh(imageGeometry, imageMaterial);
-
-            // Tıklanabilirlik için name ve userData ekle
-            imagePlane.name = "gridPainting";
-            imagePlane.userData = {
-                paintingIndex: paintingIndex,
-                paintingId: dapp.id,
-                dappData: dapp
-            };
-
-            const x = -boardWidth / 2 + padding + imageWidth / 2 + col * (imageWidth + padding);
-            const y = boardHeight / 2 - padding - imageHeight / 2 - row * (imageHeight + padding);
-
-            imagePlane.position.set(x, y, 0.01);
-
-            board.add(imagePlane);
-        });
+          } catch (err) {
+            console.error("Texture yükleme çağrısı hatası:", dapp.logo, err);
+          }
     });
 
       // Her panonun (board) en üstüne tag adını ekle
@@ -895,38 +934,46 @@ export default class Paintings {
         return;
       }
       
-      this.loadTextureFromURL(dapp.logo, (logoTexture) => {
-        if (!logoTexture) {
-          console.error(`Failed to load texture for:`, dapp.logo);
-          return;
-        }
-        
-        const imageGeometry = new PlaneGeometry(imageWidth, imageHeight);
-        const imageMaterial = new MeshBasicMaterial({
-          map: logoTexture,
-          side: DoubleSide,
-          transparent: true,
+      try {
+        this.loadTextureFromURL(dapp.logo, (logoTexture) => {
+          try {
+            if (!logoTexture) {
+              console.warn(`Failed to load texture for:`, dapp.logo);
+              return;
+            }
+            
+            const imageGeometry = new PlaneGeometry(imageWidth, imageHeight);
+            const imageMaterial = new MeshBasicMaterial({
+              map: logoTexture,
+              side: DoubleSide,
+              transparent: true,
+            });
+            
+            const imagePlane = new Mesh(imageGeometry, imageMaterial);
+            imagePlane.name = "gridPainting";
+            imagePlane.userData = {
+              paintingIndex: paintingIndex,
+              paintingId: dapp.id,
+              dappData: dapp
+            };
+            
+            const x = -boardWidth / 2 + padding + imageWidth / 2 + col * (imageWidth + padding);
+            const y = boardHeight / 2 - padding - imageHeight / 2 - row * (imageHeight + padding);
+            
+            imagePlane.position.set(x, y, 0.01);
+            board.add(imagePlane);
+            
+            loadedCount++;
+            if (loadedCount === totalToLoad) {
+              console.log(`All ${totalToLoad} images loaded for page ${nextPage}`);
+            }
+          } catch (err) {
+            console.error("Grid painting oluşturma hatası (next page):", dapp.logo, err);
+          }
         });
-        
-        const imagePlane = new Mesh(imageGeometry, imageMaterial);
-        imagePlane.name = "gridPainting";
-        imagePlane.userData = {
-          paintingIndex: paintingIndex,
-          paintingId: dapp.id,
-          dappData: dapp
-        };
-        
-        const x = -boardWidth / 2 + padding + imageWidth / 2 + col * (imageWidth + padding);
-        const y = boardHeight / 2 - padding - imageHeight / 2 - row * (imageHeight + padding);
-        
-        imagePlane.position.set(x, y, 0.01);
-        board.add(imagePlane);
-        
-        loadedCount++;
-        if (loadedCount === totalToLoad) {
-          console.log(`All ${totalToLoad} images loaded for page ${nextPage}`);
-        }
-      });
+      } catch (err) {
+        console.error("Texture yükleme çağrısı hatası (next page):", dapp.logo, err);
+      }
     });
     
     // Yeni label ekle
@@ -1088,38 +1135,46 @@ export default class Paintings {
         return;
       }
       
-      this.loadTextureFromURL(dapp.logo, (logoTexture) => {
-        if (!logoTexture) {
-          console.error(`Failed to load texture for:`, dapp.logo);
-          return;
-        }
-        
-        const imageGeometry = new PlaneGeometry(imageWidth, imageHeight);
-        const imageMaterial = new MeshBasicMaterial({
-          map: logoTexture,
-          side: DoubleSide,
-          transparent: true,
+      try {
+        this.loadTextureFromURL(dapp.logo, (logoTexture) => {
+          try {
+            if (!logoTexture) {
+              console.warn(`Failed to load texture for:`, dapp.logo);
+              return;
+            }
+            
+            const imageGeometry = new PlaneGeometry(imageWidth, imageHeight);
+            const imageMaterial = new MeshBasicMaterial({
+              map: logoTexture,
+              side: DoubleSide,
+              transparent: true,
+            });
+            
+            const imagePlane = new Mesh(imageGeometry, imageMaterial);
+            imagePlane.name = "gridPainting";
+            imagePlane.userData = {
+              paintingIndex: paintingIndex,
+              paintingId: dapp.id,
+              dappData: dapp
+            };
+            
+            const x = -boardWidth / 2 + padding + imageWidth / 2 + col * (imageWidth + padding);
+            const y = boardHeight / 2 - padding - imageHeight / 2 - row * (imageHeight + padding);
+            
+            imagePlane.position.set(x, y, 0.01);
+            board.add(imagePlane);
+            
+            loadedCount++;
+            if (loadedCount === totalToLoad) {
+              console.log(`All ${totalToLoad} images loaded for page ${prevPage}`);
+            }
+          } catch (err) {
+            console.error("Grid painting oluşturma hatası (prev page):", dapp.logo, err);
+          }
         });
-        
-        const imagePlane = new Mesh(imageGeometry, imageMaterial);
-        imagePlane.name = "gridPainting";
-        imagePlane.userData = {
-          paintingIndex: paintingIndex,
-          paintingId: dapp.id,
-          dappData: dapp
-        };
-        
-        const x = -boardWidth / 2 + padding + imageWidth / 2 + col * (imageWidth + padding);
-        const y = boardHeight / 2 - padding - imageHeight / 2 - row * (imageHeight + padding);
-        
-        imagePlane.position.set(x, y, 0.01);
-        board.add(imagePlane);
-        
-        loadedCount++;
-        if (loadedCount === totalToLoad) {
-          console.log(`All ${totalToLoad} images loaded for page ${prevPage}`);
-        }
-      });
+      } catch (err) {
+        console.error("Texture yükleme çağrısı hatası (prev page):", dapp.logo, err);
+      }
     });
     
     // Yeni label ekle
@@ -1177,13 +1232,21 @@ export default class Paintings {
     let initialTexture = this.resources.items.portfolio; // Fallback
     
     if (firstDapp && firstDapp.banner) {
-      this.loadTextureFromURL(firstDapp.banner, (bannerTexture) => {
-        if (bannerTexture) {
-          initialTexture = bannerTexture;
-          this.mainPainting.material.uniforms.uTexturePrev.value = bannerTexture;
-          this.mainPainting.material.uniforms.uTextureNext.value = bannerTexture;
-        }
-      });
+      try {
+        this.loadTextureFromURL(firstDapp.banner, (bannerTexture) => {
+          try {
+            if (bannerTexture && this.mainPainting && this.mainPainting.material) {
+              initialTexture = bannerTexture;
+              this.mainPainting.material.uniforms.uTexturePrev.value = bannerTexture;
+              this.mainPainting.material.uniforms.uTextureNext.value = bannerTexture;
+            }
+          } catch (err) {
+            console.error("Banner texture işleme hatası:", firstDapp.banner, err);
+          }
+        });
+      } catch (err) {
+        console.error("Banner texture yükleme hatası:", firstDapp.banner, err);
+      }
     }
 
     const material = new ShaderMaterial({
@@ -1412,11 +1475,19 @@ export default class Paintings {
     
     // Banner'ı yükle ve göster
     if (painting.banner) {
-      this.loadTextureFromURL(painting.banner, (bannerTexture) => {
-        if (bannerTexture) {
-          this.changeMainPainting(bannerTexture);
-        }
-      });
+      try {
+        this.loadTextureFromURL(painting.banner, (bannerTexture) => {
+          try {
+            if (bannerTexture) {
+              this.changeMainPainting(bannerTexture);
+            }
+          } catch (err) {
+            console.error("Banner texture işleme hatası (updateMainPainting):", painting.banner, err);
+          }
+        });
+      } catch (err) {
+        console.error("Banner texture yükleme hatası (updateMainPainting):", painting.banner, err);
+      }
     }
     
     // Description'ı text olarak göster
